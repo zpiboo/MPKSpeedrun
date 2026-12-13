@@ -7,6 +7,7 @@ import io.github.kurrycat.mpkmod.util.BoundingBox3D;
 import io.github.kurrycat.mpkmod.util.MathUtil;
 import io.github.kurrycat.mpkmod.util.Vector2D;
 import io.github.kurrycat.mpkmod.util.Vector3D;
+import io.github.zpiboo.mpkspeedrun.util.api_compat.VectorUtil;
 import io.github.zpiboo.mpkspeedrun.util.misc.Axis;
 
 import java.util.EnumMap;
@@ -27,7 +28,7 @@ public class BB3DEditor extends Div {
 
             String minLabel = "Min " + axis + ": ";
             String minValue = String.valueOf(
-                    getVectorCoordByAxis(bb.getMin(), axis)
+                    VectorUtil.get3DCoord(bb.getMin(), axis)
             );
 
             InputField minField = new InputField(minValue, new Vector2D(0, ROW_HEIGHT*idx), 0.48D, true).setName(minLabel);
@@ -37,7 +38,7 @@ public class BB3DEditor extends Div {
 
             String maxLabel = "Max " + axis + ": ";
             String maxValue = String.valueOf(
-                    getVectorCoordByAxis(bb.getMax(), axis)
+                    VectorUtil.get3DCoord(bb.getMax(), axis)
             );
 
             InputField maxField = new InputField(maxValue, new Vector2D(0, ROW_HEIGHT*idx), 0.48D, true).setName(maxLabel);
@@ -49,21 +50,6 @@ public class BB3DEditor extends Div {
         setSize(new Vector2D(width, 3*ROW_HEIGHT));
     }
 
-    private static Double getVectorCoordByAxis(Vector3D vector3D, Axis axis) {
-        switch (axis) {
-            case X: return vector3D.getX();
-            case Y: return vector3D.getY();
-            case Z: return vector3D.getZ();
-        }
-        throw new IllegalStateException("Unexpected axis: " + axis);
-    }
-    private static void setVectorCoordByAxis(Vector3D vector3D, Axis axis, double value) {
-        switch (axis) {
-            case X: vector3D.setX(value); break;
-            case Y: vector3D.setY(value); break;
-            case Z: vector3D.setZ(value); break;
-        }
-    }
     private static double getFieldValue(InputField field) {
         return MathUtil.parseDouble(field.content, 0.0D);
     }
@@ -71,21 +57,21 @@ public class BB3DEditor extends Div {
     public void setFieldsForBB(BoundingBox3D bb) {
         for (Axis axis : Axis.values()) {
             minFields.get(axis).content = String.valueOf(
-                    getVectorCoordByAxis(bb.getMin(), axis)
+                    VectorUtil.get3DCoord(bb.getMin(), axis)
             );
             maxFields.get(axis).content = String.valueOf(
-                    getVectorCoordByAxis(bb.getMax(), axis)
+                    VectorUtil.get3DCoord(bb.getMax(), axis)
             );
         }
     }
 
     public void save() {
         for (Axis axis : Axis.values()) {
-            setVectorCoordByAxis(
+            VectorUtil.set3DCoord(
                     bb.getMin(), axis,
                     getFieldValue(minFields.get(axis))
             );
-            setVectorCoordByAxis(
+            VectorUtil.set3DCoord(
                     bb.getMax(), axis,
                     getFieldValue(maxFields.get(axis))
             );
