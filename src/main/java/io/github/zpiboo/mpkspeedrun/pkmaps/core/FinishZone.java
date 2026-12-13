@@ -9,6 +9,11 @@ public class FinishZone extends TriggerZone {
     private long lastLandTick = -1;
 
     @Override
+    void initialize() {
+        lastLandTick = API.tickTime;
+    }
+
+    @Override
     public void tick(Player p, Speedrunner s) {
         if (p.landTick)
             lastLandTick = API.tickTime;
