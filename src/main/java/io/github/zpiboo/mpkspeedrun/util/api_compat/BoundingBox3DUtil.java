@@ -22,19 +22,19 @@ public class BoundingBox3DUtil {
                 bb1.minZ() <= bb2.maxZ();
     }
 
-    public static double posSubtick(Vector3D start, Vector3D end, BoundingBox3D box) {
+    public static double posSubtick(Vector3D start, Vector3D end, BoundingBox3D goal) {
         return XZGeometry.posSubtick(
                 XZGeometry.xzVec(start),
                 XZGeometry.xzVec(end),
-                XZGeometry.xzBox(box)
+                XZGeometry.xzBox(goal)
         );
     }
 
-    public static double boxSubtick(BoundingBox3D start, BoundingBox3D end, BoundingBox3D box) {
+    public static double boxSubtick(BoundingBox3D start, BoundingBox3D end, BoundingBox3D goal) {
         return XZGeometry.boxSubtick(
                 XZGeometry.xzBox(start),
                 XZGeometry.xzBox(end),
-                XZGeometry.xzBox(box)
+                XZGeometry.xzBox(goal)
         );
     }
 }
