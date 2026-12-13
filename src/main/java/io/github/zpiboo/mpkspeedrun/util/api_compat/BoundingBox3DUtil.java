@@ -38,13 +38,10 @@ public class BoundingBox3DUtil {
     }
 
     public static double boxSubtick(BoundingBox3D start, BoundingBox3D end, BoundingBox3D box) {
-        return posSubtick(
-                new Vector3D(start.midX(), start.midY(), start.midZ()),
-                new Vector3D(end.midX(), end.midY(), end.midZ()),
-                new BoundingBox3D(
-                        new Vector3D(start.minX() - 0.3F, start.minY(), start.minZ() - 0.3F),
-                        new Vector3D(start.maxX() + 0.3F, start.maxY(), start.maxZ() + 0.3F)
-                )
+        return XZGeometry.boxSubtick(
+                XZGeometry.xzBox(start),
+                XZGeometry.xzBox(end),
+                XZGeometry.xzBox(box)
         );
     }
 }
