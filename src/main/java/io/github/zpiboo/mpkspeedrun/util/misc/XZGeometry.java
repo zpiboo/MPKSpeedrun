@@ -21,61 +21,47 @@ public class XZGeometry {
         return (a - x) / (a - b);
     }
 
-    public static double slabMethod(Vector2D start, Vector2D end, BoundingBox2D goal) {
-        double[] startArr = new double[2];
-        double[] endArr = new double[2];
-        double[] direction = new double[2];
-        double[] boxMin = new double[2];
-        double[] boxMax = new double[2];
+    /**
+     * Computes subtick in position mode in a given axis.
+     *
+     * @param axis the axis to compute the subtick along; either X or Y
+     * @param start the position that is outside the goal
+     * @param end the position that is inside the goal
+     * @param goal the goal box
+     *
+     * @return the computed subtick if the start box is outside the goal in the given {@code axis}; {@code Double.NaN} otherwise
+     */
+    private static double posSubtickForAxis(Axis axis, Vector2D start, Vector2D end, BoundingBox2D goal) {
+        double startCoord = get2DCoord(axis, start);
+        double endCoord = get2DCoord(axis, end);
 
-        startArr[0] = start.getX();
-        startArr[1] = start.getY();
-        endArr[0] = end.getX();
-        endArr[1] = end.getY();
+        double goalCoord;
+        double minGoal = get2DCoord(axis, goal.getMin());
+        double maxGoal = get2DCoord(axis, goal.getMax());
 
-        boxMin[0] = goal.minX();
-        boxMin[1] = goal.minY();
-        boxMax[0] = goal.maxX();
-        boxMax[1] = goal.maxY();
-
-        for (int i = 0; i < 2; i++) {
-            direction[i] = endArr[i] - startArr[i];
+        if (startCoord < minGoal) {
+            goalCoord = minGoal;
+        } else if (startCoord > maxGoal) {
+            goalCoord = maxGoal;
+        } else {
+            return Double.NaN;
         }
 
-        double tMin = 0.0;
-        double tMax = 1.0;
+        return proportion(startCoord, endCoord, goalCoord);
+    }
 
-        for (int i = 0; i < 2; i++) {
-            double boxMinCoord = boxMin[i];
-            double boxMaxCoord = boxMax[i];
+    public static double posSubtick(Vector2D start, Vector2D end, BoundingBox2D goal) {
+        double xSubtick = posSubtickForAxis(Axis.X, start, end, goal);
+        double ySubtick = posSubtickForAxis(Axis.Y, start, end, goal);
 
-            if (Math.abs(direction[i]) == 0) {
-                // Line is parallel to edge
-                if (startArr[i] < boxMinCoord || startArr[i] > boxMaxCoord) {
-                    return 1.0;
-                }
-            } else {
-                double t1 = (boxMinCoord - startArr[i]) / direction[i];
-                double t2 = (boxMaxCoord - startArr[i]) / direction[i];
+        // start is inside the goal (above/below)
+        if (Double.isNaN(xSubtick) && Double.isNaN(ySubtick))
+            return Double.NaN;
 
-                if (t1 > t2) {
-                    double temp = t1;
-                    t1 = t2;
-                    t2 = temp;
-                }
+        if (Double.isNaN(xSubtick)) return ySubtick;
+        if (Double.isNaN(ySubtick)) return xSubtick;
 
-                tMin = Math.max(tMin, t1);
-                tMax = Math.min(tMax, t2);
-
-                if (tMin > tMax) { return 1.0; }
-            }
-        }
-
-        if (tMax < 0 || tMin > 1) {
-            return 1.0;
-        }
-
-        return Math.max(tMin, 0.0);
+        return Math.max(xSubtick, ySubtick);
     }
 
     // TODO: move this over to a dedicated util class
@@ -89,7 +75,7 @@ public class XZGeometry {
     }
 
     /**
-     * Computes subtick in BOX mode in a given axis.
+     * Computes subtick in box mode in a given axis.
      *
      * @param axis the axis to compute the subtick along; either X or Y
      * @param start the box that is outside the goal
@@ -134,7 +120,7 @@ public class XZGeometry {
         double xSubtick = boxSubtickForAxis(Axis.X, start, end, goal);
         double ySubtick = boxSubtickForAxis(Axis.Y, start, end, goal);
 
-        // start is inside the goal
+        // start is inside the goal (above/below)
         if (Double.isNaN(xSubtick) && Double.isNaN(ySubtick))
             return Double.NaN;
 

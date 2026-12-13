@@ -23,14 +23,7 @@ public class BoundingBox3DUtil {
     }
 
     public static double posSubtick(Vector3D start, Vector3D end, BoundingBox3D box) {
-        // Start pos is above or below
-        if (box.minX() < start.getX() && start.getX() < box.maxX() &&
-                box.minZ() < start.getZ() && start.getZ() < box.maxZ() &&
-                (start.getY() < box.minY() || box.maxY() < start.getY())) {
-            return 0.0;
-        }
-
-        return XZGeometry.slabMethod(
+        return XZGeometry.posSubtick(
                 XZGeometry.xzVec(start),
                 XZGeometry.xzVec(end),
                 XZGeometry.xzBox(box)
