@@ -4,6 +4,7 @@ import io.github.kurrycat.mpkmod.util.BoundingBox2D;
 import io.github.kurrycat.mpkmod.util.BoundingBox3D;
 import io.github.kurrycat.mpkmod.util.Vector2D;
 import io.github.kurrycat.mpkmod.util.Vector3D;
+import io.github.zpiboo.mpkspeedrun.util.api_compat.VectorUtil;
 
 public class XZGeometry {
     public static Vector2D xzVec(Vector3D vec) {
@@ -32,12 +33,12 @@ public class XZGeometry {
      * @return the computed subtick if the start box is outside the goal in the given {@code axis}; {@code Double.NaN} otherwise
      */
     private static double posSubtickForAxis(Axis axis, Vector2D start, Vector2D end, BoundingBox2D goal) {
-        double startCoord = get2DCoord(axis, start);
-        double endCoord = get2DCoord(axis, end);
+        double startCoord = VectorUtil.get2DCoord(start, axis);
+        double endCoord = VectorUtil.get2DCoord(end, axis);
 
         double goalCoord;
-        double minGoal = get2DCoord(axis, goal.getMin());
-        double maxGoal = get2DCoord(axis, goal.getMax());
+        double minGoal = VectorUtil.get2DCoord(goal.getMin(), axis);
+        double maxGoal = VectorUtil.get2DCoord(goal.getMax(), axis);
 
         if (startCoord < minGoal) {
             goalCoord = minGoal;
@@ -64,16 +65,6 @@ public class XZGeometry {
         return Math.max(xSubtick, ySubtick);
     }
 
-    // TODO: move this over to a dedicated util class
-    private static double get2DCoord(Axis axis, Vector2D vec) {
-        switch (axis) {
-            case X: return vec.getX();
-            case Y: return vec.getY();
-
-            default: return Double.NaN;
-        }
-    }
-
     /**
      * Computes subtick in box mode in a given axis.
      *
@@ -88,16 +79,16 @@ public class XZGeometry {
         assert axis == Axis.X || axis == Axis.Y;
 
         double startCoord;
-        double minStart = get2DCoord(axis, start.getMin());
-        double maxStart = get2DCoord(axis, start.getMax());
+        double minStart = VectorUtil.get2DCoord(start.getMin(), axis);
+        double maxStart = VectorUtil.get2DCoord(start.getMax(), axis);
 
         double endCoord;
-        double minEnd = get2DCoord(axis, end.getMin());
-        double maxEnd = get2DCoord(axis, end.getMax());
+        double minEnd = VectorUtil.get2DCoord(end.getMin(), axis);
+        double maxEnd = VectorUtil.get2DCoord(end.getMax(), axis);
 
         double goalCoord;
-        double minGoal = get2DCoord(axis, goal.getMin());
-        double maxGoal = get2DCoord(axis, goal.getMax());
+        double minGoal = VectorUtil.get2DCoord(goal.getMin(), axis);
+        double maxGoal = VectorUtil.get2DCoord(goal.getMax(), axis);
 
         if (maxStart < minGoal) {
             startCoord = maxStart;
