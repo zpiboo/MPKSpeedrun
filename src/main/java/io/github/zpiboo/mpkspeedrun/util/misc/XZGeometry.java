@@ -4,10 +4,11 @@ import io.github.kurrycat.mpkmod.util.BoundingBox2D;
 import io.github.kurrycat.mpkmod.util.BoundingBox3D;
 import io.github.kurrycat.mpkmod.util.Vector2D;
 import io.github.kurrycat.mpkmod.util.Vector3D;
+import io.github.zpiboo.mpkspeedrun.util.api_compat.VectorUtil;
 
 public class XZGeometry {
     public static Vector2D xzVec(Vector3D vec) {
-        return new Vector2D(vec.getX(), vec.getZ());
+        return new Vector2D(vec.getZ(), vec.getX());
     }
 
     public static BoundingBox2D xzBox(BoundingBox3D box) {
@@ -17,60 +18,106 @@ public class XZGeometry {
         );
     }
 
-    public static double slabMethod(Vector2D start, Vector2D end, BoundingBox2D box) {
-        double[] startArr = new double[2];
-        double[] endArr = new double[2];
-        double[] direction = new double[2];
-        double[] boxMin = new double[2];
-        double[] boxMax = new double[2];
+    public static double proportion(double a, double b, double x) {
+        return (a - x) / (a - b);
+    }
 
-        startArr[0] = start.getX();
-        startArr[1] = start.getY();
-        endArr[0] = end.getX();
-        endArr[1] = end.getY();
+    /**
+     * Computes subtick in position mode in a given axis.
+     *
+     * @param axis the axis to compute the subtick along; either X or Y
+     * @param start the position that is outside the goal
+     * @param end the position that is inside the goal
+     * @param goal the goal box
+     *
+     * @return the computed subtick if the start box is outside the goal in the given {@code axis}; {@code Double.NaN} otherwise
+     */
+    private static double posSubtickForAxis(Axis axis, Vector2D start, Vector2D end, BoundingBox2D goal) {
+        double startCoord = VectorUtil.get2DCoord(start, axis);
+        double endCoord = VectorUtil.get2DCoord(end, axis);
 
-        boxMin[0] = box.minX();
-        boxMin[1] = box.minY();
-        boxMax[0] = box.maxX();
-        boxMax[1] = box.maxY();
+        double goalCoord;
+        double minGoal = VectorUtil.get2DCoord(goal.getMin(), axis);
+        double maxGoal = VectorUtil.get2DCoord(goal.getMax(), axis);
 
-        for (int i = 0; i < 2; i++) {
-            direction[i] = endArr[i] - startArr[i];
+        if (startCoord < minGoal) {
+            goalCoord = minGoal;
+        } else if (startCoord > maxGoal) {
+            goalCoord = maxGoal;
+        } else {
+            return Double.NaN;
         }
 
-        double tMin = 0.0;
-        double tMax = 1.0;
+        return proportion(startCoord, endCoord, goalCoord);
+    }
 
-        for (int i = 0; i < 2; i++) {
-            double boxMinCoord = boxMin[i];
-            double boxMaxCoord = boxMax[i];
+    public static double posSubtick(Vector2D start, Vector2D end, BoundingBox2D goal) {
+        double xSubtick = posSubtickForAxis(Axis.X, start, end, goal);
+        double ySubtick = posSubtickForAxis(Axis.Y, start, end, goal);
 
-            if (Math.abs(direction[i]) == 0) {
-                // Line is parallel to edge
-                if (startArr[i] < boxMinCoord || startArr[i] > boxMaxCoord) {
-                    return 1.0;
-                }
-            } else {
-                double t1 = (boxMinCoord - startArr[i]) / direction[i];
-                double t2 = (boxMaxCoord - startArr[i]) / direction[i];
+        // start is inside the goal (above/below)
+        if (Double.isNaN(xSubtick) && Double.isNaN(ySubtick))
+            return Double.NaN;
 
-                if (t1 > t2) {
-                    double temp = t1;
-                    t1 = t2;
-                    t2 = temp;
-                }
+        if (Double.isNaN(xSubtick)) return ySubtick;
+        if (Double.isNaN(ySubtick)) return xSubtick;
 
-                tMin = Math.max(tMin, t1);
-                tMax = Math.min(tMax, t2);
+        return Math.max(xSubtick, ySubtick);
+    }
 
-                if (tMin > tMax) { return 1.0; }
-            }
+    /**
+     * Computes subtick in box mode in a given axis.
+     *
+     * @param axis the axis to compute the subtick along; either X or Y
+     * @param start the box that is outside the goal
+     * @param end the box that is inside the goal
+     * @param goal the goal box
+     *
+     * @return the computed subtick if the start box is outside the goal in the given {@code axis}; {@code Double.NaN} otherwise
+     */
+    private static double boxSubtickForAxis(Axis axis, BoundingBox2D start, BoundingBox2D end, BoundingBox2D goal) {
+        assert axis == Axis.X || axis == Axis.Y;
+
+        double startCoord;
+        double minStart = VectorUtil.get2DCoord(start.getMin(), axis);
+        double maxStart = VectorUtil.get2DCoord(start.getMax(), axis);
+
+        double endCoord;
+        double minEnd = VectorUtil.get2DCoord(end.getMin(), axis);
+        double maxEnd = VectorUtil.get2DCoord(end.getMax(), axis);
+
+        double goalCoord;
+        double minGoal = VectorUtil.get2DCoord(goal.getMin(), axis);
+        double maxGoal = VectorUtil.get2DCoord(goal.getMax(), axis);
+
+        if (maxStart < minGoal) {
+            startCoord = maxStart;
+            endCoord = maxEnd;
+
+            goalCoord = minGoal;
+        } else if (minStart > maxGoal) {
+            startCoord = minStart;
+            endCoord = minEnd;
+
+            goalCoord = maxGoal;
+        } else {
+            return Double.NaN;
         }
 
-        if (tMax < 0 || tMin > 1) {
-            return 1.0;
-        }
+        return proportion(startCoord, endCoord, goalCoord);
+    }
 
-        return Math.max(tMin, 0.0);
+    public static double boxSubtick(BoundingBox2D start, BoundingBox2D end, BoundingBox2D goal) {
+        double xSubtick = boxSubtickForAxis(Axis.X, start, end, goal);
+        double ySubtick = boxSubtickForAxis(Axis.Y, start, end, goal);
+
+        // start is inside the goal (above/below)
+        if (Double.isNaN(xSubtick) && Double.isNaN(ySubtick))
+            return Double.NaN;
+
+        if (Double.isNaN(xSubtick)) return ySubtick;
+        if (Double.isNaN(ySubtick)) return xSubtick;
+
+        return Math.max(xSubtick, ySubtick);
     }
 }

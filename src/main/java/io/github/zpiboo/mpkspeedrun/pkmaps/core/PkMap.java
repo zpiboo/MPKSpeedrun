@@ -117,6 +117,11 @@ public class PkMap implements Comparable<PkMap> {
         parentScreen.openPane(createConfigPane(parentScreen));
     }
 
+    void initializeTriggerZones() {
+        start.initialize();
+        finish.initialize();
+    }
+
     public void tick(Player p, Speedrunner s) {
         start.tick(p, s);
 
@@ -129,6 +134,8 @@ public class PkMap implements Comparable<PkMap> {
             timer.reset();
             timer.setSubtick(-start.getLastTrigger().getSubtick());
             timer.setEnabled(true);
+
+            initializeTriggerZones();
 
             if (start.countTriggerTick()) timer.increment();
         }

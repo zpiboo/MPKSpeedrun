@@ -22,29 +22,19 @@ public class BoundingBox3DUtil {
                 bb1.minZ() <= bb2.maxZ();
     }
 
-    public static double posSubtick(Vector3D start, Vector3D end, BoundingBox3D box) {
-        // Start pos is above or below
-        if (box.minX() < start.getX() && start.getX() < box.maxX() &&
-                box.minZ() < start.getZ() && start.getZ() < box.maxZ() &&
-                (start.getY() < box.minY() || box.maxY() < start.getY())) {
-            return 0.0;
-        }
-
-        return XZGeometry.slabMethod(
+    public static double posSubtick(Vector3D start, Vector3D end, BoundingBox3D goal) {
+        return XZGeometry.posSubtick(
                 XZGeometry.xzVec(start),
                 XZGeometry.xzVec(end),
-                XZGeometry.xzBox(box)
+                XZGeometry.xzBox(goal)
         );
     }
 
-    public static double boxSubtick(BoundingBox3D start, BoundingBox3D end, BoundingBox3D box) {
-        return posSubtick(
-                new Vector3D(start.midX(), start.midY(), start.midZ()),
-                new Vector3D(end.midX(), end.midY(), end.midZ()),
-                new BoundingBox3D(
-                        new Vector3D(start.minX() - 0.3F, start.minY(), start.minZ() - 0.3F),
-                        new Vector3D(start.maxX() + 0.3F, start.maxY(), start.maxZ() + 0.3F)
-                )
+    public static double boxSubtick(BoundingBox3D start, BoundingBox3D end, BoundingBox3D goal) {
+        return XZGeometry.boxSubtick(
+                XZGeometry.xzBox(start),
+                XZGeometry.xzBox(end),
+                XZGeometry.xzBox(goal)
         );
     }
 }

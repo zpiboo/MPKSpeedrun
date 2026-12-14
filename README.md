@@ -54,6 +54,8 @@ These pieces of information can come in handy when speedrunning:
 - Offsets: _`madeByOffset`_ and _`missedByOffset`_ respectively show your horizontal distance to the box on the trigger tick and on the tick just before.
 
   It can be useful to know that you were close to reaching the finish zone a tick earlier, or the start zone a tick later, for example.
+
+  If you are aligned with the zone vertically the tick before triggering it, both offsets should be `NaN`.
 - _`subtick`_: more info in the following section
 - _`tickIndicator`_: ground ticks if positive; air ticks if negative.
   - Start zone: counts run ticks and air ticks right after starting the map

@@ -203,6 +203,8 @@ public class TriggerZone {
         lastTrigger.setMissedByOffset(totalDistance * subtick);
     }
 
+    void initialize() {}
+
 
     public JSONObject toJson() {
         return new JSONObject()
