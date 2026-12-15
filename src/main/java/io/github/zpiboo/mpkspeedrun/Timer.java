@@ -7,7 +7,8 @@ import io.github.kurrycat.mpkmod.util.MathUtil;
 @InfoString.DataClass
 public class Timer implements FormatDecimals {
     private int timeInTicks = 0;
-    private double subtick = 0.0D;
+    private double startSubtick = 0.0D;
+    private double endSubtick = 0.0D;
     private final SubtickTimerFormat subtickTimer = new SubtickTimerFormat();
     private boolean enabled = false;
 
@@ -21,10 +22,13 @@ public class Timer implements FormatDecimals {
 
     @InfoString.Getter
     public double getSubtick() {
-        return subtick;
+        return startSubtick + endSubtick;
     }
-    public void setSubtick(double subtick) {
-        this.subtick = subtick;
+    public void setStartSubtick(double subtick) {
+        this.startSubtick = Double.isNaN(subtick) ? 0.0D : subtick;
+    }
+    public void setEndSubtick(double subtick) {
+        this.endSubtick = Double.isNaN(subtick) ? 0.0D : subtick;
     }
 
     public boolean isEnabled() {
@@ -36,10 +40,11 @@ public class Timer implements FormatDecimals {
 
     public void reset() {
         setTimeInTicks(0);
-        setSubtick(0.0D);
+        setStartSubtick(0.0D);
+        setEndSubtick(0.0D);
     }
     public void increment() {
-        setTimeInTicks(getTimeInTicks() + 1);
+        timeInTicks++;
     }
 
     @Override
@@ -56,7 +61,7 @@ public class Timer implements FormatDecimals {
         @Override
         public String formatDecimals(int decimals, boolean keepZeros) {
             return MathUtil.formatDecimals(
-                    (getTimeInTicks() + subtick) / 20,
+                    (getTimeInTicks() + getSubtick()) / 20,
                     decimals,
                     keepZeros
             );

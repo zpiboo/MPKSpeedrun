@@ -132,7 +132,7 @@ public class PkMap implements Comparable<PkMap> {
 
         if (start.didTrigger()) {
             timer.reset();
-            timer.setSubtick(-start.getLastTrigger().getSubtick());
+            timer.setStartSubtick(-start.getLastTrigger().getSubtick());
             timer.setEnabled(true);
 
             initializeTriggerZones();
@@ -149,7 +149,7 @@ public class PkMap implements Comparable<PkMap> {
             if (finish.countTriggerTick()) timer.increment();
 
             timer.setEnabled(false);
-            timer.setSubtick(timer.getSubtick() + finish.getLastTrigger().getSubtick());
+            timer.setEndSubtick(finish.getLastTrigger().getSubtick());
         } else {
             timer.increment();
         }
